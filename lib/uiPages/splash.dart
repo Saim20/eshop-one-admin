@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 class SplashPage extends StatelessWidget {
   void goHome(context) async {
     if (FirebaseAuth.instance.currentUser != null) {
-      await Future.delayed(Duration(seconds: 1)).then((value) => Navigator.of(context).pushReplacementNamed('/home'));
+      await Future.delayed(Duration(seconds: 1))
+          .then((value) => Navigator.of(context).pushReplacementNamed('/home'));
     } else {
-      await Future.delayed(Duration(seconds: 1)).then((value) => Navigator.of(context).pushReplacementNamed('/signin'));
+      await Future.delayed(Duration(seconds: 1)).then(
+          (value) => Navigator.of(context).pushReplacementNamed('/signin'));
     }
   }
 
