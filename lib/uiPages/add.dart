@@ -31,10 +31,10 @@ class _AddPageState extends State<AddPage> {
   ];
   String? selectedItem;
 
-  List<Image> _images = [];
-  List<File> _imageFiles = [];
-  List<Uint8List> _imageBytes = [];
-  List<String> _imageFileUrls = [];
+  // List<Image> _images = [];
+  // List<File> _imageFiles = [];
+  // List<Uint8List> _imageBytes = [];
+  // List<String> _imageFileUrls = [];
   bool featured = false;
   final nameC = TextEditingController();
   final descriptionC = TextEditingController();
@@ -43,51 +43,52 @@ class _AddPageState extends State<AddPage> {
   final stockC = TextEditingController();
   final scC = TextEditingController();
   final dcC = TextEditingController();
+  final imageLinkC = TextEditingController();
 
-  Future uploadImagesToFirebase(BuildContext context) async {
-    if (kIsWeb) {
-      for (int i = 0; i < _imageFiles.length; i++) {
-        String fileName = basename(_imageFiles.elementAt(i).path);
-        var firebaseStorageRef = FirebaseStorage.instance
-            .ref()
-            .child('images')
-            .child('$fileName');
-        try {
-          UploadTask uploadTask =
-              firebaseStorageRef.putData(_imageBytes.elementAt(i));
-          var taskSnapshot = await uploadTask.whenComplete(() => null);
-          await taskSnapshot.ref.getDownloadURL().then(
-            (value) {
-              _imageFileUrls.add(value);
-            },
-          );
-        } catch (e) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Image upload Failed')));
-        }
-      }
-    } else {
-      for (File file in _imageFiles) {
-        String fileName = basename(file.path);
-        var firebaseStorageRef = FirebaseStorage.instance
-            .ref()
-            .child('images')
-            .child('$fileName');
-        try {
-          UploadTask uploadTask = firebaseStorageRef.putFile(file);
-          var taskSnapshot = await uploadTask.whenComplete(() => null);
-          await taskSnapshot.ref.getDownloadURL().then(
-            (value) {
-              _imageFileUrls.add(value);
-            },
-          );
-        } catch (e) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Image upload Failed')));
-        }
-      }
-    }
-  }
+  // Future uploadImagesToFirebase(BuildContext context) async {
+  //   if (kIsWeb) {
+  //     for (int i = 0; i < _imageFiles.length; i++) {
+  //       String fileName = basename(_imageFiles.elementAt(i).path);
+  //       var firebaseStorageRef = FirebaseStorage.instance
+  //           .ref()
+  //           .child('images')
+  //           .child('$fileName');
+  //       try {
+  //         UploadTask uploadTask =
+  //             firebaseStorageRef.putData(_imageBytes.elementAt(i));
+  //         var taskSnapshot = await uploadTask.whenComplete(() => null);
+  //         await taskSnapshot.ref.getDownloadURL().then(
+  //           (value) {
+  //             _imageFileUrls.add(value);
+  //           },
+  //         );
+  //       } catch (e) {
+  //         ScaffoldMessenger.of(context)
+  //             .showSnackBar(SnackBar(content: Text('Image upload Failed')));
+  //       }
+  //     }
+  //   } else {
+  //     for (File file in _imageFiles) {
+  //       String fileName = basename(file.path);
+  //       var firebaseStorageRef = FirebaseStorage.instance
+  //           .ref()
+  //           .child('images')
+  //           .child('$fileName');
+  //       try {
+  //         UploadTask uploadTask = firebaseStorageRef.putFile(file);
+  //         var taskSnapshot = await uploadTask.whenComplete(() => null);
+  //         await taskSnapshot.ref.getDownloadURL().then(
+  //           (value) {
+  //             _imageFileUrls.add(value);
+  //           },
+  //         );
+  //       } catch (e) {
+  //         ScaffoldMessenger.of(context)
+  //             .showSnackBar(SnackBar(content: Text('Image upload Failed')));
+  //       }
+  //     }
+  //   }
+  // }
 
   var productsReference = FirebaseFirestore.instance.collection('products');
   Future uploadProducts(BuildContext context, Product product) async {
@@ -106,26 +107,26 @@ class _AddPageState extends State<AddPage> {
     });
   }
 
-  final picker = ImagePicker();
-  Future getImage(bool fromGallery) async {
-    final pickedFile = fromGallery
-        ? await picker.getImage(source: ImageSource.gallery)
-        : await picker.getImage(source: ImageSource.camera);
+  // final picker = ImagePicker();
+  // Future getImage(bool fromGallery) async {
+  //   final pickedFile = fromGallery
+  //       ? await picker.getImage(source: ImageSource.gallery)
+  //       : await picker.getImage(source: ImageSource.camera);
 
-    if (kIsWeb) {
-      var bytes = await pickedFile!.readAsBytes();
-      _imageBytes.add(bytes);
-    }
+  //   if (kIsWeb) {
+  //     var bytes = await pickedFile!.readAsBytes();
+  //     _imageBytes.add(bytes);
+  //   }
 
-    setState(() {
-      if (kIsWeb) {
-        _images.add(Image.network(pickedFile!.path));
-      } else {
-        _images.add(Image.file(File(pickedFile!.path)));
-      }
-      _imageFiles.add(File(pickedFile.path));
-    });
-  }
+  //   setState(() {
+  //     if (kIsWeb) {
+  //       _images.add(Image.network(pickedFile!.path));
+  //     } else {
+  //       _images.add(Image.file(File(pickedFile!.path)));
+  //     }
+  //     _imageFiles.add(File(pickedFile.path));
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -325,85 +326,105 @@ class _AddPageState extends State<AddPage> {
                 },
               ),
             ),
-            if (_images.isNotEmpty)
-              Container(
-                height: 200.0,
-                child: CarouselSlider(
-                  options: CarouselOptions(
-                    height: 400.0,
-                    enableInfiniteScroll: false,
-                    enlargeCenterPage: true,
-                  ),
-                  items: _images.map(
-                    (i) {
-                      return Builder(
-                        builder: (BuildContext context) {
-                          return Container(
-                            width: MediaQuery.of(context).size.width,
-                            margin: EdgeInsets.symmetric(horizontal: 5.0),
-                            decoration: BoxDecoration(color: Colors.blue),
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                Image(
-                                  image: i.image,
-                                  fit: BoxFit.cover,
-                                ),
-                                Container(
-                                  margin: EdgeInsets.all(70.0),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(100.0),
-                                    color: Colors.white,
-                                  ),
-                                  child: IconButton(
-                                    icon: Icon(
-                                      Icons.remove,
-                                      color: Colors.red[300],
-                                    ),
-                                    onPressed: () {
-                                      setState(
-                                        () {
-                                          _images.remove(i);
-                                        },
-                                      );
-                                    },
-                                  ),
-                                )
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ).toList(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
+              child: TextFormField(
+                controller: imageLinkC,
+                maxLength: 1000,
+                maxLines: 10,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  labelText: 'Image links (comma separated)',
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(),
                 ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please add an image link';
+                  }
+                  return null;
+                },
               ),
-            Container(
-              width: 80.0,
-              color: Colors.grey[200],
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: TextButton.icon(
-                        onPressed: () {
-                          getImage(false);
-                        },
-                        icon: Icon(Icons.camera),
-                        label: Text('Add a photo')),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: TextButton.icon(
-                        onPressed: () {
-                          getImage(true);
-                        },
-                        icon: Icon(Icons.image),
-                        label: Text('Add a photo')),
-                  ),
-                ],
-              ),
-            )
+            ),
+            //   if (_images.isNotEmpty)
+            //     Container(
+            //       height: 200.0,
+            //       child: CarouselSlider(
+            //         options: CarouselOptions(
+            //           height: 400.0,
+            //           enableInfiniteScroll: false,
+            //           enlargeCenterPage: true,
+            //         ),
+            //         items: _images.map(
+            //           (i) {
+            //             return Builder(
+            //               builder: (BuildContext context) {
+            //                 return Container(
+            //                   width: MediaQuery.of(context).size.width,
+            //                   margin: EdgeInsets.symmetric(horizontal: 5.0),
+            //                   decoration: BoxDecoration(color: Colors.blue),
+            //                   child: Stack(
+            //                     fit: StackFit.expand,
+            //                     children: [
+            //                       Image(
+            //                         image: i.image,
+            //                         fit: BoxFit.cover,
+            //                       ),
+            //                       Container(
+            //                         margin: EdgeInsets.all(70.0),
+            //                         decoration: BoxDecoration(
+            //                           borderRadius: BorderRadius.circular(100.0),
+            //                           color: Colors.white,
+            //                         ),
+            //                         child: IconButton(
+            //                           icon: Icon(
+            //                             Icons.remove,
+            //                             color: Colors.red[300],
+            //                           ),
+            //                           onPressed: () {
+            //                             setState(
+            //                               () {
+            //                                 _images.remove(i);
+            //                               },
+            //                             );
+            //                           },
+            //                         ),
+            //                       )
+            //                     ],
+            //                   ),
+            //                 );
+            //               },
+            //             );
+            //           },
+            //         ).toList(),
+            //       ),
+            //     ),
+            //   Container(
+            //     width: 80.0,
+            //     color: Colors.grey[200],
+            //     child: Column(
+            //       children: [
+            //         Padding(
+            //           padding: EdgeInsets.all(10.0),
+            //           child: TextButton.icon(
+            //               onPressed: () {
+            //                 getImage(false);
+            //               },
+            //               icon: Icon(Icons.camera),
+            //               label: Text('Add a photo')),
+            //         ),
+            //         Padding(
+            //           padding: EdgeInsets.all(10.0),
+            //           child: TextButton.icon(
+            //               onPressed: () {
+            //                 getImage(true);
+            //               },
+            //               icon: Icon(Icons.image),
+            //               label: Text('Add a photo')),
+            //         ),
+            //       ],
+            //     ),
+            //   )
           ],
         ),
       ),
@@ -416,21 +437,23 @@ class _AddPageState extends State<AddPage> {
                 .showSnackBar(SnackBar(content: Text('Uploading')));
 
             var product = Product(
-                name: nameC.text,
-                description: descriptionC.text,
-                price: int.parse(priceC.text),
-                offerPrice: int.parse(offerPriceC.text),
-                stock: int.parse(stockC.text),
-                category: selectedItem!,
-                featured: featured,
-                deliveryCost: int.parse(dcC.text),
-                setupCost: int.parse(scC.text));
+              name: nameC.text,
+              description: descriptionC.text,
+              price: int.parse(priceC.text),
+              offerPrice: int.parse(offerPriceC.text),
+              stock: int.parse(stockC.text),
+              category: selectedItem!,
+              featured: featured,
+              deliveryCost: int.parse(dcC.text),
+              setupCost: int.parse(scC.text),
+              imageString: imageLinkC.text,
+            );
 
-            await uploadImagesToFirebase(context);
-            if (_imageFileUrls.isNotEmpty) {
-              product.images = _imageFileUrls;
-            } else
-              product.images = [];
+            // await uploadImagesToFirebase(context);
+            // if (_imageFileUrls.isNotEmpty) {
+            // product.images = _imageFileUrls;
+            // } else
+            // product.images = [];
             product.convert();
             await uploadProducts(context, product).then((value) {
               // Show successfull upload
@@ -463,11 +486,12 @@ class _AddPageState extends State<AddPage> {
       stockC.clear();
       scC.clear();
       dcC.clear();
+      imageLinkC.clear();
       selectedItem = null;
       featured = false;
-      _images = [];
-      _imageFileUrls = [];
-      _imageFiles = [];
+      // _images = [];
+      // _imageFileUrls = [];
+      // _imageFiles = [];
     });
   }
 }

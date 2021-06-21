@@ -138,25 +138,25 @@ class _ProductCardState extends State<ProductCard> {
                                   .doc(product.id)
                                   .delete();
                               widget.deleteSuccess();
-                              if (product.images!.isNotEmpty) {
-                                for (var image in product.images!) {
-                                  await FirebaseStorage.instance
-                                      .refFromURL(image)
-                                      .delete()
-                                      .catchError(
-                                    (error) {
-                                      print(error);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              'Failed to delete product images'),
-                                        ),
-                                      );
-                                    },
-                                  );
-                                }
-                              }
+                              // if (product.images!.isNotEmpty) {
+                              //   for (var image in product.images!) {
+                              //     await FirebaseStorage.instance
+                              //         .refFromURL(image)
+                              //         .delete()
+                              //         .catchError(
+                              //       (error) {
+                              //         print(error);
+                              //         ScaffoldMessenger.of(context)
+                              //             .showSnackBar(
+                              //           SnackBar(
+                              //             content: Text(
+                              //                 'Failed to delete product images'),
+                              //           ),
+                              //         );
+                              //       },
+                              //     );
+                              //   }
+                              // }
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text('Product deleted'),
